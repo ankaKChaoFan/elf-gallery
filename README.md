@@ -1,4 +1,8 @@
+**このギャラリーはAI（OpenAI Codex）で制作しました。**
+
 # elf-gallery
+
+[作品一覧を開く](https://ankakchaofan.github.io/elf-gallery/)
 
 WebGL 2 で動く立体風景のギャラリーです。「潮の参道」と「暖炉の薪」をブラウザで鑑賞できます。ELF-MN1 に接続すると、見る位置に合わせて左右の映像が変わります。
 
