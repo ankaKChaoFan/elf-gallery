@@ -1,0 +1,10 @@
+{
+  "name": "elf-gallery",
+  "private": true,
+  "scripts": {
+    "test": "node tests/navigation.cjs && node tests/hearth-depth.cjs && node tests/shrine-depth.cjs && node tests/playback.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

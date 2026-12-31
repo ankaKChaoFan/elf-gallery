@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>elf-gallery</title>
+  <link rel="stylesheet" href="viewer/navigation.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #000;
+      overflow: hidden;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+      width: min(100vw, 50dvh);
+      height: min(200vw, 100dvh);
+      cursor: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    canvas.panel {
+      width: 100vw;
+      height: 100dvh;
+    }
+    .mn1-ui .scene-depth,
+    .mn1-ui .auto-camera {
+      display: flex;
+      align-items: center;
+      gap: 0.8em;
+      padding: 0.55em 0;
+      min-height: 3em;
+      cursor: pointer;
+    }
+    .mn1-ui .auto-camera {
+      justify-content: space-between;
+      border-top: 1px solid #2b3e4a;
+      margin-top: 0.7em;
+    }
+    .auto-camera input {
+      accent-color: #8de5d4;
+      cursor: pointer;
+      width: 1.35em;
+      height: 1.35em;
+    }
+    .scene-depth input {
+      flex: 1;
+      min-width: 0;
+      accent-color: #8de5d4;
+    }
+    .scene-depth span {
+      color: #8de5d4;
+      min-width: 3em;
+      text-align: right;
+    }
+    .mn1-ui button[data-ui='connect']:not(:disabled) {
+      color: #11212c;
+      background: #8de5d4;
+      border-color: #8de5d4;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+  <body>
+    <script type="module">
+      import { loadError } from './viewer/navigation.js';
+      import('./viewer/main.js').catch(loadError);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.ruff_cache/
+*.blend
+*.blend[0-9]*
+/models/**/*.png
+.env
+.env.*
+*.pem
+*.key
+*.cer
+.DS_Store
+Thumbs.db

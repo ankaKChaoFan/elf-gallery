@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>描画の計測 · elf-gallery</title>
+  <style>
+    body {
+      background: #0a191c;
+      color: #def;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      max-width: 43rem;
+      margin: 8vh auto;
+      padding: 0 1rem;
+    }
+    table {
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 0.55rem 0.25rem;
+      border-bottom: 1px solid #264348;
+    }
+    th {
+      font-weight: 500;
+      color: #91e1cf;
+    }
+    h1 {
+      font-size: 1.4rem;
+    }
+    p {
+      color: #b1c8cd;
+    }
+    a {
+      color: #91e1cf;
+    }
+  </style>
+  <a href="./">作品一覧</a>
+  <h1>描画の計測</h1>
+  <p>作品を選んで1分以上再生し、このページに戻ると結果を確認できます。計測を始めると前回の記録は消えます。</p>
+  <nav>
+    <a href="gallery.html?scene=shrine&amp;camera=auto&amp;measure=1">潮の参道</a>　
+    <a href="gallery.html?scene=hearth&amp;camera=auto&amp;measure=1">暖炉の薪</a>
+  </nav>
+  <p id="status"></p>
+  <table hidden>
+    <thead>
+      <tr>
+        <th>分</th>
+        <th>表示</th>
+        <th>平均 fps</th>
+        <th>フレーム間隔の95%点</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    function showResults() {
+      let rows = [];
+      try {
+        rows = JSON.parse(localStorage.getItem('elf.frameLog') || '[]');
+      } catch {}
+      document.querySelector('tbody').replaceChildren();
+      document.querySelector('table').hidden = !rows.length;
+      const status = document.querySelector('#status');
+      status.textContent = '';
+      if (!rows.length) return;
+      const name = rows[0].scene === 'hearth' ? '暖炉の薪' : '潮の参道';
+      status.textContent = name + '　直近' + rows.length + '分間';
+      rows.forEach(({ mode, size, fps, p95 }, i) => {
+        const row = document.querySelector('tbody').insertRow();
+        const label =
+          mode === 'preview' ? '通常' : mode === 'stereo' ? '立体' : mode === 'flat' ? '平面' : mode;
+        for (const v of [i + 1, label + ' ' + size, fps, p95 + ' ms']) row.insertCell().textContent = v;
+      });
+    }
+    addEventListener('pageshow', showResults);
+  </script>
+</html>

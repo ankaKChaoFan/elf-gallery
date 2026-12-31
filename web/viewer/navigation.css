@@ -1,0 +1,71 @@
+.load-error {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: #8de5d4;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+body .mn1-gear {
+  display: none;
+}
+.viewer-tools {
+  position: fixed;
+  z-index: 8;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.viewer-tools.active,
+.viewer-tools:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mn1-on-panel .viewer-tools,
+body:has(.mn1-ui:not([hidden])) .viewer-tools {
+  display: none;
+}
+.viewer-tools :is(a, button) {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  background: #07131bd9;
+  color: white;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.viewer-tools :is(a, button):hover {
+  background: #24404b;
+}
+.viewer-tools svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.scene-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+  margin-top: 0.65em;
+  padding-top: 0.65em;
+  border-top: 1px solid #30414c;
+}
+.scene-links a {
+  display: block;
+  padding: 0.35em 0;
+  color: #8de5d4;
+  text-decoration: none;
+}
+.scene-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
