@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // A scene supplies poses in metres. Only the viewer owns the playback clock,
 // orbit controls and focus used for both eyes.
-export function createCamera(sceneName, scene, query, canvas, redraw, togglePanel) {
+export function createCamera(sceneName, scene, query, canvas, redraw, togglePanel, signal) {
   const { views, tour, constrain, autoplay = false, rememberCamera = true } = scene;
   const camera = new T.PerspectiveCamera(74, 0.5, 0.045, 170);
   const pivot = new T.Vector3(),
@@ -70,10 +70,22 @@ export function createCamera(sceneName, scene, query, canvas, redraw, togglePane
     constrain?.(camera.position);
     camera.lookAt(pivot);
   }
+  const contacts = new Map();
+  const distance = () => {
+    const [a, b] = contacts.values();
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  };
+  signal.addEventListener('abort', () => clearTimeout(hold));
   canvas.onpointerdown = (e) => {
-    if (!e.isPrimary) return;
+    if (contacts.size >= 2) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY];
+    contacts.set(e.pointerId, [e.clientX, e.clientY]);
+    clearTimeout(hold);
+    if (contacts.size === 2) {
+      drag = null;
+      return;
+    }
+    drag = contacts.get(e.pointerId);
     if (e.pointerType === 'touch')
       hold = setTimeout(() => {
         drag = null;
@@ -81,22 +93,29 @@ export function createCamera(sceneName, scene, query, canvas, redraw, togglePane
       }, 650);
   };
   canvas.onpointermove = (e) => {
-    if (!drag || !e.isPrimary) return;
+    if (!contacts.has(e.pointerId)) return;
+    const before = contacts.size === 2 ? distance() : 0;
+    contacts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (contacts.size === 2) {
+      const after = distance();
+      if (before > 5 && after > 5) orbit(0, 0, before / after);
+      return;
+    }
+    if (!drag) return;
     const dx = e.clientX - drag[0],
       dy = e.clientY - drag[1];
     if (Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 5 : 1)) return;
     clearTimeout(hold);
     orbit(dx, dy);
-    drag = [e.clientX, e.clientY];
+    drag = contacts.get(e.pointerId);
   };
   canvas.onlostpointercapture =
     canvas.onpointercancel =
     canvas.onpointerup =
       (e) => {
-        if (e.isPrimary) {
-          clearTimeout(hold);
-          drag = null;
-        }
+        if (!contacts.delete(e.pointerId)) return;
+        clearTimeout(hold);
+        drag = contacts.values().next().value;
       };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onwheel = (e) => {
@@ -107,6 +126,8 @@ export function createCamera(sceneName, scene, query, canvas, redraw, togglePane
 
   return {
     camera,
+    views: views.length,
+    hasTour: !!tour,
     select,
     toggle,
     mount(root) {
@@ -117,7 +138,9 @@ export function createCamera(sceneName, scene, query, canvas, redraw, togglePane
       checkbox.type = 'checkbox';
       checkbox.checked = moving;
       checkbox.onchange = toggle;
-      label.append('自動カメラ', checkbox);
+      const key = document.createElement('kbd');
+      key.textContent = 'A';
+      label.append('自動カメラ', key, checkbox);
       root.append(label);
     },
     frame(dt) {

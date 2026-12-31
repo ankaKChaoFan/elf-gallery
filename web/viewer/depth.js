@@ -1,6 +1,6 @@
 // The viewer owns the controls. Each scene defines what its levels mean.
 // D previews the reference without updating the saved preference.
-export function depthControl({ scene, label, title, min, max, initial, reference, format }) {
+export function depthControl({ scene, min, max, initial, reference, format }) {
   const storageKey = 'elf.' + scene + '.depth';
   let level = initial,
     compare = false,
@@ -40,8 +40,7 @@ export function depthControl({ scene, label, title, min, max, initial, reference
       slider.step = '1';
       slider.addEventListener('input', () => select(slider.valueAsNumber));
       output = document.createElement('span');
-      row.append(label, slider, output);
-      row.title = title;
+      row.append('奥行き', slider, output);
       root.append(row);
       refresh();
     },

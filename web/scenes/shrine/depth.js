@@ -14,8 +14,6 @@ export const depthVertex = `
 export function seaStereo(shift) {
   const depth = depthControl({
     scene: 'shrine',
-    label: '遠景の奥行き',
-    title: '海の遠景に視差を追加します。',
     min: 0,
     max: 5,
     initial: 3,

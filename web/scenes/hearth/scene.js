@@ -27,8 +27,6 @@ function hearthStereo() {
   const percent = (level) => 100 + 20 * (level - 3);
   const depth = depthControl({
     scene: 'hearth',
-    label: '暖炉の奥行き',
-    title: '手前の薪から奥の炉壁までの視差を調整します。',
     min: 1,
     max: 5,
     initial: 3,

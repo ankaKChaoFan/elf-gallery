@@ -1,6 +1,5 @@
-import { navigation, sceneLinks } from './navigation.js';
 import * as T from 'three';
-import { APERTURE, createDriver, ThreeWeave, mountUI } from '../vendor/elf-mn1.js';
+import { APERTURE, ThreeWeave } from '../vendor/elf-mn1.js';
 
 // Keep scene units in metres. Converge at the chosen scenic focus distance.
 // Native panel optics are meant for a 68 mm model, so here each eye uses a
@@ -29,7 +28,7 @@ export function alignEye(camera, base, eye, distance) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
-export function createDisplay(renderer, stereo, finish, playback, sceneName) {
+export function createDisplay(renderer, stereo, finish, driver) {
   renderer.info.autoReset = false;
   function draw(world, eye, target) {
     if (finish) return finish.render(world, eye, target);
@@ -38,61 +37,14 @@ export function createDisplay(renderer, stereo, finish, playback, sceneName) {
   }
   const canvas = renderer.domElement;
   const camera = new T.PerspectiveCamera();
-  let driver,
-    weave,
+  let weave,
     buffers,
-    ui,
     current = false;
   let mode = 'preview';
-  function controls() {
-    if (!ui) {
-      ui = mountUI({ driver, title: navigator.serial ? 'ELF-MN1' : '鑑賞' });
-      // Keep the driver's calibration and diagnostic tools on the Ripple page.
-      for (const section of ui.root.querySelectorAll(':scope > details')) section.remove();
-      if (!navigator.serial) {
-        ui.root.replaceChildren(ui.parts.title, ui.parts.close);
-      }
-      playback.mount(ui.root);
-      if (navigator.serial) stereo?.mount(ui.root);
-      sceneLinks(ui.root, sceneName, driver);
-    }
-    return ui;
-  }
-  const ready = createDriver()
-    .then((d) => {
-      driver = d;
-      if (new URLSearchParams(location.search).get('setup') === '1') controls().toggle(true);
-    })
-    .catch(console.error);
-  async function command(key) {
-    await ready;
-    if (!driver) return;
-    if (key === 'p') {
-      const open = ui?.isOpen;
-      // Release a focused checkbox before hiding it so Space pauses the film.
-      if (open && ui.root.contains(document.activeElement)) document.activeElement.blur();
-      controls().toggle(!open);
-      return;
-    }
-    if (ui?.isOpen) {
-      ui.parts[{ c: 'connect', m: 'current', f: 'show' }[key]].click();
-      return;
-    }
-    try {
-      if (key === 'c') await (driver.connected ? driver.disconnect() : driver.connect());
-      if (key === 'm') await driver.show(document.documentElement, { current: true });
-      if (key === 'f') await driver.show();
-    } catch (error) {
-      const panel = controls();
-      panel.toggle(true);
-      if (key !== 'c') panel.parts.current.hidden = false;
-      panel.message(error.message);
-    }
-  }
   function render(world, base, focus) {
     renderer.info.reset();
-    const frame = driver?.frame();
-    const panel = !!frame?.onPanel;
+    const frame = driver.frame();
+    const panel = frame.onPanel;
     mode = !panel ? 'preview' : frame.view.routing ? frame.mode : 'flat';
     if (panel !== current) {
       current = panel;
@@ -130,10 +82,8 @@ export function createDisplay(renderer, stereo, finish, playback, sceneName) {
       linear: finish?.linearOutput ?? true,
     });
   }
-  navigation(sceneName, () => command('p'));
   return {
     render,
-    command,
     get mode() {
       return mode;
     },

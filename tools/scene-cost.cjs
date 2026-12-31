@@ -215,12 +215,13 @@ async function run() {
     for (const file of ['main', 'display']) {
       let body = fs.readFileSync(__dirname + '/../web/viewer/' + file + '.js', 'utf8');
       if (file === 'main') {
-        const cut = body.indexOf('renderer.setAnimationLoop');
-        assert.ok(cut > 0, 'Update the viewer instrumentation');
-        body = body.slice(0, cut) + 'window.test={scene,renderer,camera,display,sceneName};';
+        body = body.replace(
+          'renderer.setAnimationLoop((ms)',
+          'window.test={scene,renderer,camera,display,sceneName};return;renderer.setAnimationLoop((ms)'
+        );
       } else
         body = body
-          .replace('const frame = driver?.frame();', 'const frame=window.panelTest||driver?.frame();')
+          .replace('const frame = driver.frame();', 'const frame=window.panelTest||driver.frame();')
           .replace(
             'draw(world, camera, buffers[i]);',
             `

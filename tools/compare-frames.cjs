@@ -23,9 +23,10 @@ async function check() {
     await page.route('**/viewer/main.js', (r) =>
       r.fulfill({
         contentType: 'application/javascript',
-        body:
-          main.slice(0, main.indexOf('renderer.setAnimationLoop')) +
-          'window.probe={scene,renderer,camera,display};',
+        body: main.replace(
+          'renderer.setAnimationLoop((ms)',
+          'window.probe={scene,renderer,camera,display};return;renderer.setAnimationLoop((ms)'
+        ),
       })
     );
     await page.goto(new URL('gallery.html?scene=shrine&event=none', base).href);

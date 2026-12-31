@@ -49,11 +49,20 @@ async function check() {
     const ui = page.locator('.mn1-ui'),
       auto = ui.locator('.auto-camera input');
     const front = await open();
+    await ui.waitFor();
+    assert.deepEqual(await ui.locator('table th').allTextContents(), [
+      'タップ',
+      '長押し',
+      'ドラッグ',
+      'ピンチ',
+    ]);
+    assert.equal(await ui.locator('[title], .hint').count(), 0);
+    await press('p');
     assert.equal(await page.evaluate(() => document.body.innerText.trim()), '');
     assert.deepEqual((await frame(12)).eye, front.eye);
     await press('p');
     await ui.waitFor();
-    assert.equal(await ui.locator('details').count(), 0);
+    assert.equal(await ui.locator('details').count(), 1);
     assert.equal(await ui.locator('input').count(), 2);
     assert.equal(await auto.isChecked(), false);
     await auto.check({ force: true });
@@ -127,8 +136,24 @@ async function check() {
 
     // Use a touch-only browser without Web Serial. No keyboard or setup URL.
     await page.addInitScript(() => Object.defineProperty(navigator, 'serial', { value: undefined }));
-    await open();
+    const start = await open();
     const session = await page.context().newCDPSession(page);
+    for (const [type, spread] of [
+      ['touchStart', 30],
+      ['touchMove', 68],
+      ['touchEnd', 0],
+    ]) {
+      await session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: spread
+          ? [
+              { x: 160 - spread, y: 280, id: 1 },
+              { x: 160 + spread, y: 280, id: 2 },
+            ]
+          : [],
+      });
+    }
+    assert.ok((await frame(1)).focus < start.focus, 'Pinch should zoom in');
     await session.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
       touchPoints: [{ x: 160, y: 320 }],
@@ -139,7 +164,7 @@ async function check() {
     assert.equal(await ui.locator('button').count(), 1);
     await auto.tap({ force: true });
     await ui.locator('button.close').tap({ force: true });
-    assert.ok((await frame(30)).eye[2] < -1);
+    assert.ok((await frame(31)).eye[2] < -1);
     assert.equal(await ui.isVisible(), false);
     assert.deepEqual(errors, []);
     console.log(
